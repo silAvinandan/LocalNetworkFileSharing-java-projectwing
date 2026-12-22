@@ -71,6 +71,11 @@ public class TcpConnection implements PeerConnection {
             try {
                 ProtocolCodec.write(out, message);
                 out.flush();
+                if (message.type() == com.fileshare.contracts.protocol.MessageType.TRANSFER_REQUEST) {
+                    socket.setSoTimeout(60_000); // user acceptance deadline
+                } else if (message.type() == com.fileshare.contracts.protocol.MessageType.TRANSFER_COMPLETE) {
+                    socket.setSoTimeout(120_000); // integrity verification deadline
+                }
             } catch (IOException e) {
                 close();
                 throw e;
